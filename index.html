@@ -56,14 +56,48 @@
       border-radius:50%;
       background:radial-gradient(circle,rgba(248,250,252,0.95),transparent 60%);
       box-shadow:0 0 8px rgba(248,250,252,0.9),0 0 20px rgba(56,189,248,0.9);
-      opacity:0.8;
-      animation:float 30s infinite ease-in-out;
+      opacity:0.6;
+      animation:float 36s infinite ease-in-out;
+      translate:0 0;
+      transition:translate 0.35s ease-out;
+    }
+    .particle--star,.particle--sparkle,.particle--burst{
+      border-radius:0;
+      background:none;
+      box-shadow:none;
+    }
+    .particle--star,.particle--sparkle,.particle--burst{
+      animation:float var(--float-duration) var(--float-delay) infinite ease-in-out,starTravel var(--travel-duration) var(--travel-delay) infinite ease-in-out;
+    }
+    .particle--star::before,.particle--sparkle::before,.particle--burst::before{
+      position:absolute;
+      top:50%;left:50%;
+      color:#f8fafc;
+      font-size:var(--star-size);
+      line-height:1;
+      text-shadow:0 0 8px rgba(248,250,252,0.95),0 0 22px rgba(56,189,248,0.9);
+      transform:translate(-50%,-50%);
+      animation:twinkle var(--twinkle-duration) ease-in-out infinite;
+      animation-delay:var(--twinkle-delay);
+    }
+    .particle--star::before{content:'✦'}
+    .particle--sparkle::before{content:'✧';color:#bae6fd}
+    .particle--burst::before{content:'✶';color:#fef3c7}
+    @keyframes twinkle{
+      0%,100%{opacity:0.45;transform:translate(-50%,-50%) scale(0.75) rotate(0deg)}
+      50%{opacity:1;transform:translate(-50%,-50%) scale(1.2) rotate(30deg)}
+    }
+    @keyframes starTravel{
+      0%,100%{left:var(--travel-start-x);top:var(--travel-start-y)}
+      25%{left:var(--travel-x1);top:var(--travel-y1)}
+      50%{left:var(--travel-x2);top:var(--travel-y2)}
+      75%{left:var(--travel-x3);top:var(--travel-y3)}
     }
     @keyframes float{
-      0%,100%{transform:translate3d(0,0,0) scale(1)}
-      25%{transform:translate3d(40px,-80px,0) scale(1.05)}
-      50%{transform:translate3d(-60px,-40px,0) scale(0.95)}
-      75%{transform:translate3d(20px,60px,0) scale(1.08)}
+      0%,100%{transform:translate3d(0,0,0) scale(0.8);opacity:0.35}
+      25%{transform:translate3d(var(--drift-x1),var(--drift-y1),0) scale(1.1);opacity:0.8}
+      50%{transform:translate3d(var(--drift-x2),var(--drift-y2),0) scale(0.9);opacity:0.5}
+      75%{transform:translate3d(var(--drift-x3),var(--drift-y3),0) scale(1.2);opacity:0.7}
     }
     nav{
       position:fixed;
@@ -216,7 +250,7 @@
     }
     .glass-card::after{
       content:'';position:absolute;inset:1px;border-radius:inherit;
-      background:radial-gradient(circle at 0% 0%,rgba(248,250,252,0.06),transparent 55%);z-index:0;
+      background:radial-gradient(circle at 0% 0%,rgba(248,250,252,0.06),transparent 55%);z-index:0;pointer-events:none;
     }
     .glass-card:hover{
       transform:translateY(-10px) scale(1.01);
@@ -270,6 +304,15 @@
     .project-card{position:relative;height:100%;display:flex;flex-direction:column;z-index:1;}
     .project-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:1rem;}
     .project-card h3{font-size:1.6rem;color:var(--accent-light);margin-bottom:0.8rem;}
+    .project-card h3 a{color:inherit;text-decoration:none;}
+    .project-card h3 a:hover{color:#e0f2fe;}
+    .project-repo-link{
+      display:inline-flex;align-items:center;gap:0.45rem;
+      margin-top:1.25rem;color:var(--accent-light);font-weight:600;text-decoration:none;
+      transition:color 0.25s,transform 0.25s;
+    }
+    .project-repo-link:hover{color:#e0f2fe;transform:translateX(3px);}
+    .project-repo-link:focus-visible{outline:2px solid var(--accent);outline-offset:4px;}
     .project-card .tag{
       display:inline-flex;align-items:center;gap:6px;padding:4px 12px;
       background:radial-gradient(circle at 0% 0%,rgba(56,189,248,0.5),transparent 70%);
@@ -281,16 +324,35 @@
     .project-impact{margin-top:auto;padding-top:1.5rem;border-top:1px solid rgba(148,163,184,0.4);}
     .project-impact strong{color:var(--accent-light);font-size:0.9rem;text-transform:uppercase;letter-spacing:0.12em;}
     .project-impact p{color:var(--text-muted);margin-top:0.5rem;}
-    .achievement-card{display:flex;align-items:start;gap:1.5rem;}
-    .achievement-icon{
-      width:60px;height:60px;
-      background:conic-gradient(from 220deg,#38bdf8,#a855f7,#facc15,#38bdf8);
-      border-radius:16px;display:flex;align-items:center;justify-content:center;
-      font-size:1.8rem;flex-shrink:0;
-      box-shadow:0 0 22px rgba(56,189,248,0.9),0 0 45px rgba(15,23,42,1);
+    .achievement-card{
+      display:flex;flex-direction:column;align-items:flex-start;gap:1rem;
+      min-height:210px;height:100%;padding:1.8rem;
+      border-top:2px solid rgba(56,189,248,0.55);
     }
-    .achievement-card h3{color:var(--accent-light);margin-bottom:0.5rem;font-size:1.2rem;}
-    .achievement-card p{color:var(--text-muted)}
+    .achievement-card::before{display:none;}
+    .achievement-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(56,189,248,0.65);
+      box-shadow:0 16px 36px rgba(15,23,42,0.6);
+    }
+    .achievement-group{margin-top:2.5rem;}
+    .achievement-group-title{
+      display:flex;align-items:center;gap:1rem;
+      color:var(--accent-light);font-size:1rem;font-weight:700;
+      letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1.2rem;
+    }
+    .achievement-group-title::after{
+      content:'';height:1px;flex:1;background:rgba(148,163,184,0.3);
+    }
+    .achievement-icon{
+      width:44px;height:44px;
+      background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);
+      color:var(--accent-light);border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:0.82rem;font-weight:700;letter-spacing:0.04em;flex-shrink:0;
+    }
+    .achievement-card h3{color:var(--accent-light);margin-bottom:0.55rem;font-size:1.08rem;line-height:1.45;}
+    .achievement-card p{color:var(--text-muted);font-size:0.92rem;line-height:1.65;}
     .achievement-venue{
       display:inline-flex;align-items:center;gap:5px;
       margin-top:0.4rem;font-size:0.82rem;
@@ -394,6 +456,12 @@
     }
     @media(prefers-reduced-motion:reduce){
       *{scroll-behavior:auto!important;animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;}
+      .particle--star,.particle--sparkle,.particle--burst{
+        animation-duration:0.01ms,var(--travel-duration)!important;
+        animation-delay:0s,var(--travel-delay)!important;
+        animation-iteration-count:1,infinite!important;
+      }
+      .particle--star::before,.particle--sparkle::before,.particle--burst::before{animation:none!important}
     }
   </style>
 </head>
@@ -427,8 +495,9 @@
           <span id="typed-text" aria-label="Rajeswaran D"></span><span class="typing-cursor" aria-hidden="true"></span>
         </h1>
         <p class="hero-subtitle">
-          Computer Science Engineer building AI-powered and full-stack applications.<br>
-          I build practical software across AI, full-stack development, backend systems, and cloud technologies.
+          AI Engineer & Full-Stack Developer passionate about building intelligent, scalable, and user-centric applications.
+
+I work across AI integration, modern web technologies, backend engineering, and cloud computing to transform innovative ideas into practical software solutions.
         </p>
         <div class="hero-cta">
           <a href="#projects" class="btn btn-primary"><span>View Projects</span></a>
@@ -446,11 +515,10 @@
       </div>
       <div class="glass-card reveal">
         <p class="about-text">
-          I am a 3rd-year <strong>Computer Science and Engineering</strong> student focused on building practical, real-world software. 
-          My technical foundation spans <strong>full-stack development</strong>, robust <strong>backend systems</strong>, and integrating modern <strong>AI/LLM</strong> capabilities into applications.
+          I am a third-year <strong>Computer Science and Engineering</strong> student focused on <strong>AI Engineering and Full-Stack Development</strong>. My technical interests span software architecture, backend engineering, database systems, and integrating modern AI/LLM technologies into practical applications.
         </p>
         <p class="about-text" style="margin-top:1.5rem">
-          Through hackathons, personal projects, and my internship at Infosys Springboard, I have gained hands-on experience solving problems across the stack. I enjoy building applications that are not only technically sound but also deliver clear value, whether that means engineering a local AI study companion or a campus-wide product exchange platform. I am constantly expanding my knowledge in cloud fundamentals and scalable architectures.
+          Through internships, hackathons, and hands-on projects, I have developed experience in building end-to-end applications, designing RESTful APIs, and developing intelligent software solutions. I am passionate about exploring emerging technologies and engineering scalable, efficient, and maintainable systems.
         </p>
       </div>
     </div>
@@ -495,7 +563,6 @@
               <span class="skill-tag"><span>PostgreSQL</span></span>
               <span class="skill-tag"><span>MongoDB</span></span>
               <span class="skill-tag"><span>SQL</span></span>
-              <span class="skill-tag"><span>AWS</span></span>
               <span class="skill-tag"><span>Azure</span></span>
             </div>
           </div>
@@ -507,9 +574,8 @@
               <span class="skill-tag"><span>LLMs</span></span>
               <span class="skill-tag"><span>RAG</span></span>
               <span class="skill-tag"><span>Embeddings</span></span>
-              <span class="skill-tag"><span>ChromaDB</span></span>
-              <span class="skill-tag"><span>OCR</span></span>
-              <span class="skill-tag"><span>AI APIs</span></span>
+              <span class="skill-tag"><span>LangChain</span></span>
+              <span class="skill-tag"><span>LangGraph</span></span>
               <span class="skill-tag"><span>Git/GitHub</span></span>
               <span class="skill-tag"><span>Docker</span></span>
               <span class="skill-tag"><span>VS Code</span></span>
@@ -527,130 +593,99 @@
         <p class="section-subtitle">Real-world solutions with measurable impact</p>
       </div>
       <div class="grid grid-3">
-        <!-- 1. LexiLens -->
+        <!-- 1. Land2Biz -->
         <article class="glass-card project-card reveal stagger">
           <div class="project-header">
-            <h3>LexiLens</h3>
-            <span class="tag">AI Platform</span>
+            <h3><a href="https://github.com/Rajeswaran-D/-LAND2BIZ" target="_blank" rel="noopener noreferrer">Land2Biz</a></h3>
+            <span class="tag">AI Business Advisory</span>
           </div>
           <div class="project-problem">
-            <strong>Overview:</strong> Adaptive AI Learning Platform that transforms raw documents into interactive learning experiences.
+            <strong>Overview:</strong> An AI-assisted platform for evaluating local business opportunities, combining site selection and market insights with financial planning.
           </div>
           <div class="project-problem">
-            <strong>Pipeline:</strong> Document processing → OCR → Chunking → Gemini Embeddings → ChromaDB → Semantic Retrieval (RAG) → AI Response.
+            <strong>Features:</strong> Location-based competitor analysis, curated Tamil Nadu schemes, startup cost templates, and financing guidance.
           </div>
           <div class="project-impact">
             <strong>Tech Stack</strong>
-            <p>Node.js • Express.js • PostgreSQL • Prisma • Tesseract.js • ChromaDB • JWT • Jest • Docker</p>
+            <p>Python • FastAPI • Next.js • SQLite • Google Places API</p>
           </div>
-        </article>
-        
-        <!-- 2. Smart Ration -->
-        <article class="glass-card project-card reveal stagger">
-          <div class="project-header">
-            <h3>Smart Ration</h3>
-            <span class="tag">Published</span>
-          </div>
-          <div class="project-problem">
-            <strong>Problem:</strong> Inefficient physical queueing and lack of transparency at public ration distribution centers.
-          </div>
-          <div class="project-problem">
-            <strong>Solution:</strong> A smart card identification and booking system allowing slot booking, item selection, and pre-ordering workflows.
-          </div>
-          <div class="project-impact">
-            <strong>Features</strong>
-            <p>✓ Published research paper<br>✓ User validation<br>✓ Shop/ward information mapping<br>✓ Digital receipt generation</p>
-          </div>
+          <a class="project-repo-link" href="https://github.com/Rajeswaran-D/-LAND2BIZ" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
         </article>
 
-        <!-- 3. ReUseHub -->
+        <!-- 2. CIRCOR Tracker -->
         <article class="glass-card project-card reveal stagger">
           <div class="project-header">
-            <h3>ReUseHub</h3>
-            <span class="tag">Marketplace</span>
+            <h3><a href="https://github.com/Rajeswaran-D/Circor_tracker" target="_blank" rel="noopener noreferrer">CIRCOR Tracker</a></h3>
+            <span class="tag">Project Tracker</span>
           </div>
           <div class="project-problem">
-            <strong>Problem:</strong> Students often discard usable items at the end of semesters, while others need those same affordable goods.
+            <strong>Overview:</strong> A project-tracking dashboard for CIRCOR Flow Technologies that organizes purchase orders, product lines, delivery milestones, and materials.
           </div>
           <div class="project-problem">
-            <strong>Solution:</strong> A campus-focused product exchange platform facilitating product listings, discovery, and student-to-student transactions.
+            <strong>Features:</strong> Tracks schedule variance, forecasts, baseline revisions, corrective actions, and audit history to support coordinated execution.
           </div>
           <div class="project-impact">
             <strong>Tech Stack</strong>
-            <p>React • Node.js • Express.js • MongoDB • Search & Filtering implementation</p>
+            <p>React • TypeScript • Vite • Express.js • MySQL</p>
           </div>
+          <a class="project-repo-link" href="https://github.com/Rajeswaran-D/Circor_tracker" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
         </article>
 
-        <!-- 4. Study Buddy -->
+        <!-- 3. Audio Translator -->
         <article class="glass-card project-card reveal stagger">
           <div class="project-header">
-            <h3>Study Buddy</h3>
-            <span class="tag">Local LLM</span>
+            <h3><a href="https://github.com/Sachin0496/Audio_Translator" target="_blank" rel="noopener noreferrer">Audio Translator</a></h3>
+            <span class="tag">AI Audio Dubbing</span>
           </div>
           <div class="project-problem">
-            <strong>Overview:</strong> Privacy-first note-taking application powered by local/offline AI capabilities for private interactions.
+            <strong>Overview:</strong> A multilingual audio dubbing workflow that transcribes speech, translates it, and generates synthesized audio in a selected language.
           </div>
           <div class="project-problem">
-            <strong>Features:</strong> Note management integrated with local AI inference (via LM Studio, exploring Qwen-family models) to assist with note processing without cloud dependencies.
+            <strong>Features:</strong> Speech and song processing, vocal separation, editable translations, voice selection, and segment-level regeneration. Developed with contributions from a collaborator.
           </div>
           <div class="project-impact">
-            <strong>Focus</strong>
-            <p>Local Inference • Offline AI • Privacy-focused architecture</p>
+            <strong>Tech Stack</strong>
+            <p>Python • FastAPI • Whisper  • Google Translate • Coqui XTTS v2</p>
           </div>
+          <a class="project-repo-link" href="https://github.com/Sachin0496/Audio_Translator" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
         </article>
 
-        <!-- 5. Postra AI -->
+        <!-- 4. Smart Ration -->
         <article class="glass-card project-card reveal stagger">
           <div class="project-header">
-            <h3>Postra AI</h3>
-            <span class="tag">Machine Learning</span>
+            <h3><a href="https://github.com/Rajeswaran-D/Smart_Ration" target="_blank" rel="noopener noreferrer">Smart Ration</a></h3>
+            <span class="tag">Digital Ration Service</span>
           </div>
           <div class="project-problem">
-            <strong>Overview:</strong> AI-powered healthcare assistant for predicting post-thyroid surgery complications and recovery duration.
+            <strong>Overview:</strong> A digital ration management platform connecting cardholders with local distribution shops and simplifying order planning.
           </div>
           <div class="project-problem">
-            <strong>Features:</strong> Complication prediction, recovery estimation, patient analytics, and machine learning model deployment.
+            <strong>Features:</strong> Card-based registration, ward and shop mapping, time-slot booking, item selection, order tracking, and downloadable receipts.
           </div>
           <div class="project-impact">
             <strong>Tech Stack</strong>
-            <p>Python • FastAPI • Scikit-learn • Pandas</p>
+            <p>HTML • CSS • JavaScript • Express.js • Prisma • PDFKit</p>
           </div>
+          <a class="project-repo-link" href="https://github.com/Rajeswaran-D/Smart_Ration" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
         </article>
 
-        <!-- 6. Land2Biz -->
+        <!-- 5. Study Buddy -->
         <article class="glass-card project-card reveal stagger">
           <div class="project-header">
-            <h3>Land2Biz</h3>
-            <span class="tag">AI Advisory</span>
+            <h3><a href="https://github.com/nakultt/StudyBuddy-3" target="_blank" rel="noopener noreferrer">Study Buddy</a></h3>
+            <span class="tag">Team Project</span>
           </div>
           <div class="project-problem">
-            <strong>Overview:</strong> AI-driven hyper-local business advisory and financial structuring assistant that helps users evaluate business opportunities in specific locations.
+            <strong>Overview:</strong> A local-first learning workspace that turns documents, audio, video, images, and handwriting into editable Markdown notes with on-device AI support.
           </div>
           <div class="project-problem">
-            <strong>Features:</strong> Live site/market/competitor analysis via Google Places, curated schemes and cost/finance rules, TN district baselines, and honest data fallbacks instead of invented metrics.
+            <strong>Features:</strong> Cited note search, flashcards, assessments, focus tools, and web and Android clients, with core processing designed to run locally.
           </div>
           <div class="project-impact">
             <strong>Tech Stack</strong>
-            <p>Python • FastAPI • Next.js • SQLite • Google Places API • Docker</p>
+            <p>Python • FastAPI • Next.js • Kotlin • LM Studio • LanceDB</p>
           </div>
-        </article>
-        
-        <!-- 7. Audio Translator -->
-        <article class="glass-card project-card reveal stagger">
-          <div class="project-header">
-            <h3>Audio Translator</h3>
-            <span class="tag">AI Speech</span>
-          </div>
-          <div class="project-problem">
-            <strong>Overview:</strong> AI-powered audio translation and dubbing project for multilingual communication.
-          </div>
-          <div class="project-problem">
-            <strong>Features:</strong> Implements speech recognition and translation to process and translate spoken audio.
-          </div>
-          <div class="project-impact">
-            <strong>Tech Stack</strong>
-            <p>Python • Whisper • FFmpeg • Speech Processing</p>
-          </div>
+          <a class="project-repo-link" href="https://github.com/nakultt/StudyBuddy-3" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
         </article>
       </div>
     </div>
@@ -664,23 +699,41 @@
       </div>
       <div class="timeline">
         <div class="timeline-item reveal">
-          <h3>Python Stack Intern</h3>
-          <div class="timeline-period">Infosys Springboard</div>
+          <h3>Project Intern</h3>
+          <div class="timeline-period">CIRCOR Flow Technologies • On-site • 2 months</div>
           <ul class="timeline-desc">
-            <li>Developed practical software solutions utilizing Python, focusing on scalable and maintainable code architecture.</li>
-            <li>Engineered backend components and participated in complete project development lifecycles.</li>
-            <li>Collaborated using Git workflows to solve engineering problems in a simulated enterprise environment.</li>
-            <li>Explored foundational AI concepts and their integration into software development.</li>
+            <li>Contributed to CIRCOR Tracker, an operations dashboard for monitoring purchase orders, product lines, delivery milestones, and materials.</li>
+            <li>Supported project visibility through schedule forecasts, baseline updates, corrective-action tracking, and audit history.</li>
+          </ul>
+        </div>
+        <div class="timeline-item reveal">
+          <h3>Project Intern, Full-Stack Developer</h3>
+          <div class="timeline-period">Chinnavedampatti Industrial Association • Coimbatore, TN • 2026</div>
+          <ul class="timeline-desc">
+            <li>Built a real-time inventory management system as the sole developer, delivering the frontend, backend, database, and system integration.</li>
+            <li>Delivered against practical business requirements and deadlines; received a Shield for Internship Achievement.</li>
+          </ul>
+        </div>
+        <div class="timeline-item reveal">
+          <h3>AI Intern</h3>
+          <div class="timeline-period">Infosys Springboard • Remote</div>
+          <ul class="timeline-desc">
+            <li>Developed a Predictive Public Transport Intelligence Platform for crowd management and schedule optimization.</li>
+          </ul>
+        </div>
+        <div class="timeline-item reveal">
+          <h3>Python Stack Intern</h3>
+          <div class="timeline-period">Infosys Springboard • Remote • Nov 2025 – Jan 2026</div>
+          <ul class="timeline-desc">
+            <li>Developed Python backend modules and RESTful APIs using SDLC, Agile, testing, debugging, and Git-based practices.</li>
+            <li>Designed and optimized SQL queries for efficient data retrieval and backend-database integration.</li>
           </ul>
         </div>
         <div class="timeline-item reveal">
           <h3>Vice President – Game Development Cell</h3>
-          <div class="timeline-period">College Leadership Role</div>
+          <div class="timeline-period">KPRIET • 2025–Present</div>
           <ul class="timeline-desc">
-            <li>Led a technical team of 20+ developers in collaborative game development initiatives.</li>
-            <li>Organized 5+ workshops on programming fundamentals and game design principles.</li>
-            <li>Mentored juniors in Python, JavaScript, and version control best practices.</li>
-            <li>Increased club engagement by 150% through innovative project-based learning.</li>
+            <li>Organized technical sessions and promoted game development learning among students.</li>
           </ul>
         </div>
       </div>
@@ -692,36 +745,70 @@
   <section id="achievements" aria-labelledby="achievements-title" style="min-height:auto">
     <div class="container">
       <div class="section-header reveal">
-        <h2 class="section-title" id="achievements-title">Achievements</h2>
-        <p class="section-subtitle">Recognition for technical excellence and leadership</p>
+        <h2 class="section-title" id="achievements-title">Achievements & Credentials</h2>
+        <p class="section-subtitle">Awards, certifications, and published research</p>
       </div>
-      <div class="grid grid-2">
-        <div class="glass-card achievement-card reveal stagger">
-          <div class="achievement-icon">🚀</div>
-          <div>
-            <h3>Finalist – Qualcomm Snapdragon Hackathon</h3>
-            <p>Advanced to the final round of the prestigious Qualcomm Snapdragon Hackathon, showcasing strong problem-solving skills and technical execution.</p>
+      <div class="achievement-group">
+        <h3 class="achievement-group-title">Awards &amp; Recognition</h3>
+        <div class="grid grid-3">
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">Q</div>
+            <div>
+              <h3>Qualcomm Snapdragon Multiverse Hackathon – Finalist</h3>
+              <p>Reached the finals in Bengaluru in 2026 with Gram Seva AI, an offline AI-powered rural governance platform.</p>
+            </div>
+          </div>
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">CIT</div>
+            <div>
+              <h3>CIT Coimbatore Hackathon – Finalist</h3>
+              <p>Recognized as a finalist at the Coimbatore Institute of Technology hackathon for an AI-powered solution.</p>
+            </div>
+          </div>
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">CI</div>
+            <div>
+              <h3>Campus Innovation ’26 – Winner</h3>
+              <p>Won Campus Innovation ’26 in recognition of an innovative project solution.</p>
+            </div>
           </div>
         </div>
-        <div class="glass-card achievement-card reveal stagger">
-          <div class="achievement-icon">🏆</div>
-          <div>
-            <h3>Hackathon Finalist – CIT Coimbatore</h3>
-            <p>Secured a finalist position at the hackathon conducted by Coimbatore Institute of Technology (CIT), competing with an innovative AI-powered solution.</p>
+      </div>
+      <div class="achievement-group">
+        <h3 class="achievement-group-title">Certifications</h3>
+        <div class="grid grid-3">
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">AZ</div>
+            <div>
+              <h3>Microsoft Azure Fundamentals (AZ-900)</h3>
+              <p>Microsoft • 2026</p>
+            </div>
+          </div>
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">CC</div>
+            <div>
+              <h3>CCNA: Introduction to Networks</h3>
+              <p>Cisco • 2026</p>
+            </div>
+          </div>
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">DB</div>
+            <div>
+              <h3>Oracle Academy Database Foundations – English</h3>
+              <p>Oracle Academy</p>
+            </div>
           </div>
         </div>
-        <div class="glass-card achievement-card reveal stagger">
-          <div class="achievement-icon">🎓</div>
-          <div>
-            <h3>Research Publication</h3>
-            <p>Authored and published a research paper detailing the design and implementation of the Smart Ration Booking System, focusing on process optimization.</p>
-          </div>
-        </div>
-        <div class="glass-card achievement-card reveal stagger">
-          <div class="achievement-icon">📜</div>
-          <div>
-            <h3>Relevant Certifications</h3>
-            <p>Earned recognized industry certifications including Oracle Database Foundations, CCNA Introduction to Networks, and AWS Cloud Foundations.</p>
+      </div>
+      <div class="achievement-group">
+        <h3 class="achievement-group-title">Publication</h3>
+        <div class="grid grid-3">
+          <div class="glass-card achievement-card reveal stagger">
+            <div class="achievement-icon" aria-hidden="true">IJ</div>
+            <div>
+              <h3>Design and Development of Automated Smart Ration Booking System</h3>
+              <p>Peer-reviewed paper • IJRASET, 2025<br>DOI: 10.22214/ijraset.2025.75835</p>
+            </div>
           </div>
         </div>
       </div>
@@ -798,19 +885,78 @@
   setTimeout(type, 600);
 
   const particlesContainer = document.getElementById('particles');
-  const STAR_COUNT = 20;
+  const STAR_COUNT = 64;
+  const randomDrift = () => (Math.random() * 120 - 60).toFixed(1) + 'px';
+  const particles = [];
   for (let j = 0; j < STAR_COUNT; j++) {
     const particle = document.createElement('div');
     particle.className = 'particle';
-    const size = Math.random() * 2 + 1.2;
+    const starRoll = Math.random();
+    const isStar = starRoll < 0.3;
+    const size = isStar ? Math.random() * 10 + 12 : Math.random() * 2 + 1.2;
+    if (starRoll < 0.105) {
+      particle.classList.add('particle--sparkle');
+    } else if (starRoll < 0.195) {
+      particle.classList.add('particle--burst');
+    } else if (isStar) {
+      particle.classList.add('particle--star');
+    }
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
     particle.style.width = size + 'px';
     particle.style.height = size + 'px';
-    particle.style.left = Math.random() * 100 + '%';
-    particle.style.top = Math.random() * 100 + '%';
-    particle.style.animationDuration = Math.random() * 18 + 18 + 's';
-    particle.style.animationDelay = Math.random() * 10 + 's';
+    particle.style.left = x + '%';
+    particle.style.top = y + '%';
+    const duration = Math.random() * 24 + 28;
+    const delay = -Math.random() * duration;
+    if (isStar) {
+      const twinkleDuration = Math.random() * 3 + 2;
+      const wander = (position, range) => Math.max(2, Math.min(98, position + (Math.random() * 2 - 1) * range));
+      particle.style.setProperty('--star-size', size + 'px');
+      particle.style.setProperty('--twinkle-duration', twinkleDuration + 's');
+      particle.style.setProperty('--twinkle-delay', -Math.random() * twinkleDuration + 's');
+      particle.style.setProperty('--float-duration', duration + 's');
+      particle.style.setProperty('--float-delay', delay + 's');
+      particle.style.setProperty('--travel-start-x', x + '%');
+      particle.style.setProperty('--travel-start-y', y + '%');
+      for (let waypoint = 1; waypoint <= 3; waypoint++) {
+        particle.style.setProperty('--travel-x' + waypoint, wander(x, 22) + '%');
+        particle.style.setProperty('--travel-y' + waypoint, wander(y, 18) + '%');
+      }
+      const travelDuration = Math.random() * 35 + 50;
+      particle.style.setProperty('--travel-duration', travelDuration + 's');
+      particle.style.setProperty('--travel-delay', -Math.random() * travelDuration + 's');
+    } else {
+      particle.style.animationDuration = duration + 's';
+      particle.style.animationDelay = delay + 's';
+    }
+    particle.style.setProperty('--drift-x1', randomDrift());
+    particle.style.setProperty('--drift-y1', randomDrift());
+    particle.style.setProperty('--drift-x2', randomDrift());
+    particle.style.setProperty('--drift-y2', randomDrift());
+    particle.style.setProperty('--drift-x3', randomDrift());
+    particle.style.setProperty('--drift-y3', randomDrift());
     particlesContainer.appendChild(particle);
+    particles.push({ element: particle, x: x / 100, y: y / 100 });
   }
+
+  window.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch') return;
+    const radius = 360;
+    particles.forEach(({ element, x, y }) => {
+      const dx = event.clientX - x * window.innerWidth;
+      const dy = event.clientY - y * window.innerHeight;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+      const influence = Math.max(0, 1 - distance / radius);
+      const pull = 36 * influence * influence / Math.max(distance, 1);
+      element.style.translate = (dx * pull) + 'px ' + (dy * pull) + 'px';
+    });
+  });
+  window.addEventListener('pointerleave', () => {
+    particles.forEach(({ element }) => {
+      element.style.translate = '0 0';
+    });
+  });
 
   const reveals = document.querySelectorAll('.reveal');
   const observer = new IntersectionObserver((entries) => {
